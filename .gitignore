@@ -1,0 +1,8 @@
+.terraform
+.terraform.lock.hcl
+app-stack/*
+app-stack/
+app-stack-api/
+app-stack-api/*
+app-stack-frontend/
+app-stack-frontend/*
