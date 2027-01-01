@@ -2,6 +2,7 @@ export ecr_api_repository_url=$1
 
 echo "URL to use is: "+ $ecr_api_repository_url
 
+#git clone https://github.com/marifse/YoutubeVideos.git ./app-stack-frontend
 cd './app-stack-api'
 #git branch main
 cd 'Movies Docker MSSQL'
