@@ -247,17 +247,11 @@ This step-by-step deployment will cover deploying the architecture using terrafo
 
 **Step#7:** As soon it will start to create resources, it will take more than 20 minutes to provision all the resources, meanwhile just after 1-2 minutes the Rout53 DNS zone will be created instantly just after the terraform apply, what you have to do is to go to Route53 DNS zone in AWS console and see there your newly created DNS zone for your sub-domain, you have to note the NS records from there and put them into your main root DNS Zone for that subdomain, so that the queries for that subdomain will be responded by that newly created DNS zone.
 
-<img src="Terraform-and-Kubernetes-assets/media/image1.png" style="width:6.5in;height:4.0625in" />
-
 **Step#8:** Once all the resources have been provisioned, you must note down the RDS DB Instance Host URL and the username, password for that along with the Bastion EC2 instance username and the private key which you have passed for the bastion.
 
 **Step#9:** Using the above details, you have to connect to the RDS DB instance using any client like, DBEaver or Tableplus, on that you must create the connection using ssh tunnel.
 
-<img src="Terraform-and-Kubernetes-assets/media/image2.png" style="width:6.5in;height:4.0625in" />
-
 **Step#10:** Once the connection has been made successful, and you are into the DB instance, you have to create the database with the same name as you have passed in variables.tf file for your database name, as that db name has been passed for making DB connection string using the db_changes_api.sh bash script.
-
-<img src="Terraform-and-Kubernetes-assets/media/image3.png" style="width:6.5in;height:4.0625in" />
 
 That’s all about running the terraform for dev.
 
@@ -294,8 +288,6 @@ That’s all about running the terraform for dev.
 *\# kubectl get ingress –n RBS*
 
 **Step#6:** Once your ingress is ready, you can go to AWS EC2 service and then Application Load Balancer, and there you will find a new ALB created by ingress manifest, you will use that ALB DNS url to create a A record in Route53 DNS zone for your subdomain against the API URL “api.dev.example.com”.
-
-<img src="Terraform-and-Kubernetes-assets/media/image4.png" style="width:6.5in;height:4.0625in" />
 
 Once that all is done, you will have your application ready on below URLS:
 
@@ -404,303 +396,11 @@ To set up the RBS front-end and backend pipelines you should have the below pre-
 
 **Step#4**: Enter the project as GitHub project
 
-<img src="Step-by-Step-Guide-for-Jenkins-Pipeline-new-assets/media/image1.png" style="width:6.5in;height:4.0625in" />
-
 **Step#5:** Select the trigger as "GitHub hook trigger for GITScm polling" as shown in below pic.
-
-<img src="Step-by-Step-Guide-for-Jenkins-Pipeline-new-assets/media/image2.png" style="width:6.5in;height:4.0625in" />
 
 **Step#6:** In pipeline definition, select as below, and click save.
 
-<img src="Step-by-Step-Guide-for-Jenkins-Pipeline-new-assets/media/image3.png" style="width:6.5in;height:4.0625in" />
-
-<img src="Step-by-Step-Guide-for-Jenkins-Pipeline-new-assets/media/image4.png" style="width:6.5in;height:4.0625in" />
-
 **Step#7:** Add the below pipeline script named as jenkins file and push it to your frontend source code repository.
-
-pipeline {
-
-agent any
-
-triggers {
-
-githubPush()
-
-}
-
-environment {
-
-AWS_REGION = 'us-east-1'
-
-CRED_DEV = 'rbs-aws-cred-dev'
-
-CRED_UAT = 'rbs-aws-cred-uat'
-
-CRED_PROD = 'rbs-aws-cred-prod'
-
-S3_BUCKET_DEV = 'rbs-frontend-dev'
-
-S3_BUCKET_STAGING = 'rbs-frontend-uat'
-
-S3_BUCKET_PROD = 'rbs-frontend-prod'
-
-FILE_PATH = './config.ts' // Update this to the file you want to modify and upload
-
-OLD_URL = 'https://localhost:3001'
-
-BACKEND_URL_DEV = 'https://api.dev.example.com' // The new URL you want to set for dev backend
-
-BACKEND_URL_UAT = 'https://api.uat.example.com' // The new URL you want to set for staging backend
-
-BACKEND_URL_PROD = 'https://api.example.com' // The new URL you want to set for production backend
-
-}
-
-stages {
-
-stage('Build Dev') {
-
-when {
-
-expression {env.GIT_BRANCH == 'origin/main'}
-
-}
-
-environment {
-
-FILE_PATH = "\${FILE_PATH}"
-
-OLD_URL = "\${OLD_URL}"
-
-BACKEND_URL = "\${BACKEND_URL_DEV}"
-
-}
-
-steps {
-
-git branch: 'main', url: 'https://github.com/marifse/RBS-Frontend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
-
-script {
-
-// Use sed to replace the old URL with the new URL in the file
-
-sh 'npm install'
-
-sh "sed -i 's\|\${env.OLD_URL}\|\${env.BACKEND_URL}\|g' \${env.FILE_PATH}"
-
-sh "cat \${env.FILE_PATH}"
-
-sh 'npm run build'
-
-sh "ls dist/"
-
-}
-
-}
-
-}
-
-stage('Build UAT') {
-
-when {
-
-expression {env.GIT_BRANCH == 'origin/uat'}
-
-}
-
-environment {
-
-FILE_PATH = "\${FILE_PATH}"
-
-OLD_URL = "\${OLD_URL}"
-
-BACKEND_URL = "\${BACKEND_URL_UAT}"
-
-}
-
-steps {
-
-git branch: 'uat', url: 'https://github.com/marifse/RBS-Frontend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
-
-script {
-
-// Use sed to replace the old URL with the new URL in the file
-
-sh 'npm install'
-
-sh "sed -i 's\|\${env.OLD_URL}\|\${env.BACKEND_URL}\|g' \${env.FILE_PATH}"
-
-sh "cat \${env.FILE_PATH}"
-
-sh 'npm run build'
-
-sh "ls dist/"
-
-}
-
-}
-
-}
-
-stage('Build Production') {
-
-when {
-
-expression {env.GIT_BRANCH == 'origin/prod'}
-
-}
-
-environment {
-
-FILE_PATH = "\${FILE_PATH}"
-
-OLD_URL = "\${OLD_URL}"
-
-BACKEND_URL = "\${BACKEND_URL_PROD}"
-
-}
-
-steps {
-
-git branch: 'prod', url: 'https://github.com/marifse/RBS-Frontend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
-
-script {
-
-// Use sed to replace the old URL with the new URL in the file
-
-sh 'npm install'
-
-sh "sed -i 's\|\${env.OLD_URL}\|\${env.BACKEND_URL}\|g' \${env.FILE_PATH}"
-
-sh "cat \${env.FILE_PATH}"
-
-sh 'npm run build'
-
-sh "ls dist/"
-
-}
-
-}
-
-}
-
-stage('Deploy to Development') {
-
-when {
-
-expression {env.GIT_BRANCH == 'origin/main'}
-
-}
-
-environment {
-
-AWS_REGION = "\${AWS_REGION}"
-
-S3_BUCKET = "\${S3_BUCKET_DEV}"
-
-AWS_CREDENTIALS_ID = "\${CRED_DEV}"
-
-}
-
-steps {
-
-deployToS3()
-
-}
-
-}
-
-stage('Deploy to UAT') {
-
-when {
-
-expression {env.GIT_BRANCH == 'origin/uat'}
-
-}
-
-environment {
-
-AWS_REGION = "\${AWS_REGION}"
-
-S3_BUCKET = "\${S3_BUCKET_UAT}"
-
-AWS_CREDENTIALS_ID = "\${CRED_UAT}"
-
-}
-
-steps {
-
-deployToS3()
-
-}
-
-}
-
-stage('Deploy to Production') {
-
-when {
-
-expression {env.GIT_BRANCH == 'origin/prod'}
-
-}
-
-environment {
-
-AWS_REGION = "\${AWS_REGION}"
-
-S3_BUCKET = "\${S3_BUCKET_PROD}"
-
-AWS_CREDENTIALS_ID = "\${CRED_PROD}"
-
-}
-
-steps {
-
-deployToS3()
-
-}
-
-}
-
-}
-
-post {
-
-always {
-
-echo 'Pipeline finished.'
-
-}
-
-success {
-
-echo 'Pipeline succeeded.'
-
-}
-
-failure {
-
-echo 'Pipeline failed.'
-
-}
-
-}
-
-}
-
-def deployToS3() {
-
-withAWS(region: env.AWS_REGION, credentials: env.AWS_CREDENTIALS_ID) {
-
-sh """
-
-aws s3 sync dist s3://\${S3_BUCKET}/ --delete --exclude '.git/\*' --exclude 'Jenkinsfile'
-
-"""
-
-}
-
-}
 
 **Step#8:** Trigger the pipeline one time manually so that it can be triggered automatically the next time.
 
@@ -788,17 +488,7 @@ Once you done with above, follow below steps on SonarQube Server URL.
 
 Step# 02 Create project on SonarQube URL
 
-<img src="Step-by-Step-Guide-for-Jenkins-Pipeline-new-assets/media/image5.png" style="width:6.5in;height:4.0625in" />
-
-<img src="Step-by-Step-Guide-for-Jenkins-Pipeline-new-assets/media/image6.png" style="width:6.5in;height:4.0625in" />
-
 Step# 03 Once the project created, go to project and then setting and setup analysis setting with jenkins, and follow the instructions given there.
-
-<img src="Step-by-Step-Guide-for-Jenkins-Pipeline-new-assets/media/image7.png" style="width:6.5in;height:4.0625in" />
-
-<img src="Step-by-Step-Guide-for-Jenkins-Pipeline-new-assets/media/image8.png" style="width:6.5in;height:4.0625in" />
-
-<img src="Step-by-Step-Guide-for-Jenkins-Pipeline-new-assets/media/image9.png" style="width:6.5in;height:4.0625in" />
 
 Setting up the backend pipeline is the same as for the frontend except changing the repository URL to backend respository. And the jenkins file for the backend would be as below:
 
