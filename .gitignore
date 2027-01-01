@@ -6,5 +6,9 @@ app-stack-api/
 app-stack-api/*
 app-stack-frontend/
 app-stack-frontend/*
-./webapp-key.pub
-./webapp-key
+deployment/dev/webapp-key.pub
+deployment/dev/webapp-key
+deployment/uat/webapp-key.pub
+deployment/uat/webapp-key
+deployment/prod/webapp-key.pub
+deployment/prod/webapp-key
