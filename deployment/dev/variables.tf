@@ -9,7 +9,7 @@ variable "AZ_COUNT" {
     default = "2"
 }
 variable "AWS_REGION" {
-    default = "us-east-1"
+    default = "us-west-2"
 }
 variable "PROJECT_TAG" {
     default = "rbs"
@@ -50,7 +50,7 @@ variable "rds_mssql_version" {
 }
 
 variable "mssql_admin_password" {
-  default = "abcd1234dajdjkdks"
+  description = "Password for database"
 }
 variable "mssql_db_name"{
   default = "MoviesDb"

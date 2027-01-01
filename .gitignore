@@ -6,3 +6,6 @@ app-stack-api/
 app-stack-api/*
 app-stack-frontend/
 app-stack-frontend/*
+
+webapp-key.pub
+webapp-key
