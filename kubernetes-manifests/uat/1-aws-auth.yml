@@ -8,7 +8,7 @@ data:
   # mapRoles: |
   # ...
   mapUsers: |
-    - userarn: arn:aws:iam::381492199376:user/uatusr
+    - userarn: arn:aws:iam::12346789:user/uatusr
       username: uatusr
       groups:
         - system:masters

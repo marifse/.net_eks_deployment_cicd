@@ -16,7 +16,7 @@ spec:
     spec:
       terminationGracePeriodSeconds: 60
       containers:
-      - image: 767397875096.dkr.ecr.us-east-1.amazonaws.com/rbs-backend-dev:latest
+      - image: 12346789.dkr.ecr.us-east-1.amazonaws.com/rbs-backend-dev:latest
         name: backend-deployment
         env:
         - name: ASPNETCORE_ENVIRONMENT

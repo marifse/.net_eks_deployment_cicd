@@ -115,7 +115,7 @@ variable "DEFAULT_USER" {
 
 #Route53 Variables
 variable "domain_name" {
-    default = "uat.wcsaas.com"
+    default = "uat.example.com"
 }
 
 #SNS
@@ -124,11 +124,11 @@ variable "SNS_EMAIL" {
 }
 
 #variable "fe_url" {
-#  default = "https://fe.uat.wcsaas.com"
+#  default = "https://fe.uat.example.com"
 #}
 
 #variable "API_BASE_URL"{
-#  default = "https://api.uat.wcsaas.com/"
+#  default = "https://api.uat.example.com/"
 #}
 #variable "filename" {
 #  default = "my-ecr-output"

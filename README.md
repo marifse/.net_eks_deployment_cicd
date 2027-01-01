@@ -10,9 +10,9 @@ The application stack is composed of Frontend microservice developed in react wh
 
 <https://github.com/RemigiuszZalewski/YoutubeVideos.git>
 
-<https://github.com/wcsghadm/RBS-Frontend.git>
+<https://github.com/marifse/RBS-Frontend.git>
 
-<https://github.com/wcsghadm/RBS-Backend.git>
+<https://github.com/marifse/RBS-Backend.git>
 
 **About AWS Architecture:**
 
@@ -78,7 +78,7 @@ This is provisioning one S3 bucket with public access blocked and website hostin
 
 7.  **Cloudfront.tf**
 
-This is to create the CloudFront CDN distribution with origin as the S3 bucket which we are creating for hosting our react app. This CloudFront distribution has the alias for the frontend as fe.dev.wcsaas.com and https redirect with https listener and SSL certificate association.
+This is to create the CloudFront CDN distribution with origin as the S3 bucket which we are creating for hosting our react app. This CloudFront distribution has the alias for the frontend as fe.dev.example.com and https redirect with https listener and SSL certificate association.
 
 8.  **EKS**
 
@@ -96,13 +96,13 @@ It contains two local provisioner exec which will post the provisioned database 
 
 11. **ACM.tf**
 
-This is being used to create the Wildcard SSL certificate for dev.wcsaas.com as this certificate is going to be used in CloudFront distribution and the ingress ALB for https listeners.
+This is being used to create the Wildcard SSL certificate for dev.example.com as this certificate is going to be used in CloudFront distribution and the ingress ALB for https listeners.
 
 12. **Route53.tf**
 
-This is going to be used to create the DNS zone for our subdomain dev.wcsaas.com and then creating the DNS records for frontend against the cloudfront distribution and SSL certificate validation.
+This is going to be used to create the DNS zone for our subdomain dev.example.com and then creating the DNS records for frontend against the cloudfront distribution and SSL certificate validation.
 
-**Note1**: Remember that as soon this DNS zone will be created after running the “terraform apply” command, the NS records will be auto created, and those NS records will be required to put into the main root DNS zone for domain wcsaas.com in management account.
+**Note1**: Remember that as soon this DNS zone will be created after running the “terraform apply” command, the NS records will be auto created, and those NS records will be required to put into the main root DNS zone for domain example.com in management account.
 
 **Note2:** For prod account we will not be creating the DNS zone, as the DNS zone is already there for main root domain, and we will only be creating the DNS records using the route53.tf file in already created zone.
 
@@ -146,9 +146,9 @@ This bash script is to build the docker image and push that docker image to AWS 
 
 This bash script is to configure the bastion instance with required software installations and configs at the time of provisioning the instance.
 
-The code for terraform is available on below GitHub directory, and contains three directories for dev, uat and prod.
+The code for terraform for all three environments is available on below GitHub directory, and contains three directories for dev, uat and prod.
 
-<https://github.com/wcsghadm/RBS/tree/main/terraform>
+<https://github.com/marifse/.net_eks_deployment_cicd/tree/main/deployment>
 
 **About Kubernetes Manifests**
 
@@ -178,7 +178,7 @@ This manifest is to create the service for the backend api with cluster IP as ty
 
 6.  **Ingress.yml**
 
-This manifest is to create ingress AWS ALB for the backend API against which the A record will be created manually in Route53 DNS zone against “api.dev.wcsaas.com”.
+This manifest is to create ingress AWS ALB for the backend API against which the A record will be created manually in Route53 DNS zone against “api.dev.example.com”.
 
 **Step by Step Deployment**
 
@@ -222,7 +222,7 @@ This step-by-step deployment will cover deploying the architecture using terrafo
 
 **Step#1** Open the terraform dev in any visual studio code or cmd by using below command
 
-\# *cd ./RBS/terraform/dev*
+\# *cd ./dev*
 
 **Step#2** Check the variables.tf file if you want to change any value as per your requirement like domain name, resource specs or resource tags.
 
@@ -262,7 +262,7 @@ That’s all about running the terraform for dev.
 
 **Step#1:** Go into the kubernetes manifest directory using below command
 
-\# *cd ./RBS/Kubernetes-manifests/dev*
+\# *cd ./Kubernetes-manifests/dev*
 
 **Step#2:** Run the below commands to add the authicationn for IAM user and creating the service account.
 
@@ -290,15 +290,15 @@ That’s all about running the terraform for dev.
 
 *\# kubectl get ingress –n RBS*
 
-**Step#6:** Once your ingress is ready, you can go to AWS EC2 service and then Application Load Balancer, and there you will find a new ALB created by ingress manifest, you will use that ALB DNS url to create a A record in Route53 DNS zone for your subdomain against the API URL “api.dev.wcsaas.com”.
+**Step#6:** Once your ingress is ready, you can go to AWS EC2 service and then Application Load Balancer, and there you will find a new ALB created by ingress manifest, you will use that ALB DNS url to create a A record in Route53 DNS zone for your subdomain against the API URL “api.dev.example.com”.
 
 <img src="Terraform-and-Kubernetes-assets/media/image4.png" style="width:6.5in;height:4.0625in" />
 
 Once that all is done, you will have your application ready on below URLS:
 
-<https://api.dev.wcsaas.com/swagger/index.html>
+<https://api.dev.example.com/swagger/index.html>
 
-[https://fe.dev.wcsaas.com](https://fe.dev.wcsaas.com/)
+[https://fe.dev.example.com](https://fe.dev.example.com/)
 
 **Running the Terraform for UAT**
 
@@ -445,11 +445,11 @@ FILE_PATH = './config.ts' // Update this to the file you want to modify and uplo
 
 OLD_URL = 'https://localhost:3001'
 
-BACKEND_URL_DEV = 'https://api.dev.wcsaas.com' // The new URL you want to set for dev backend
+BACKEND_URL_DEV = 'https://api.dev.example.com' // The new URL you want to set for dev backend
 
-BACKEND_URL_UAT = 'https://api.uat.wcsaas.com' // The new URL you want to set for staging backend
+BACKEND_URL_UAT = 'https://api.uat.example.com' // The new URL you want to set for staging backend
 
-BACKEND_URL_PROD = 'https://api.wcsaas.com' // The new URL you want to set for production backend
+BACKEND_URL_PROD = 'https://api.example.com' // The new URL you want to set for production backend
 
 }
 
@@ -475,7 +475,7 @@ BACKEND_URL = "\${BACKEND_URL_DEV}"
 
 steps {
 
-git branch: 'main', url: 'https://github.com/wcsghadm/RBS-Frontend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
+git branch: 'main', url: 'https://github.com/marifse/RBS-Frontend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
 
 script {
 
@@ -517,7 +517,7 @@ BACKEND_URL = "\${BACKEND_URL_UAT}"
 
 steps {
 
-git branch: 'uat', url: 'https://github.com/wcsghadm/RBS-Frontend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
+git branch: 'uat', url: 'https://github.com/marifse/RBS-Frontend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
 
 script {
 
@@ -559,7 +559,7 @@ BACKEND_URL = "\${BACKEND_URL_PROD}"
 
 steps {
 
-git branch: 'prod', url: 'https://github.com/wcsghadm/RBS-Frontend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
+git branch: 'prod', url: 'https://github.com/marifse/RBS-Frontend.git', credentialsId: '4b7d6dbc-b0a4-47a4-92bd-0b3cf1ff9de4'
 
 script {
 
@@ -731,7 +731,7 @@ You can install the .net tools using the below command once you have installed .
 
 - **Clone the backend repo using below URL**
 
-*\# Git clone <https://github.com/wcsghadm/RBS-Backend.git>*
+*\# Git clone <https://github.com/marifse/RBS-Backend.git>*
 
 - **Create the bash script with below content**
 
@@ -799,7 +799,7 @@ Step# 03 Once the project created, go to project and then setting and setup anal
 
 Setting up the backend pipeline is the same as for the frontend except changing the repository URL to backend respository. And the jenkins file for the backend would be as below:
 
-[*The pipeline is available in backend-app repo as jenkinsfile*](https://github.com/wcsghadm/RBS-Backend)
+[*The pipeline is available in backend-app repo as jenkinsfile*](https://github.com/marifse/RBS-Backend)
 
 Also there will be two more files of kubernetes manifests, for updating the deployment and services on EKS which are as below:
 
