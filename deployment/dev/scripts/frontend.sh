@@ -1,7 +1,7 @@
 
 export api_url=$1
 echo "API URL to use is: "+ $api_url
-git clone https://github.com/RemigiuszZalewski/YoutubeVideos.git ./app-stack-frontend
+git clone https://github.com/marifse/YoutubeVideos.git ./app-stack-frontend
 cd ./app-stack-frontend
 #git branch dev
 cd 'Movies Docker MSSQL'

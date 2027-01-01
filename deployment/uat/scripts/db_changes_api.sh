@@ -5,7 +5,7 @@ RDSUSERNAME=${rds_username}
 RDSDBNAME=${rds_db_name}
 FEURL=${fe_url}
 
-git clone https://github.com/RemigiuszZalewski/YoutubeVideos.git ./app-stack-api
+git clone https://github.com/marifse/YoutubeVideos.git ./app-stack-api
 
 cd './app-stack-api'
 #git branch uat

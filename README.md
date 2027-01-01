@@ -8,11 +8,14 @@ This step-by-step guide is about to detail the steps involved in provisioning th
 
 The application stack is composed of Frontend microservice developed in react while the backend is in .net 8.0 with database running on MS SQL Server. This sample code repository is taken from are located at below links.
 
-<https://github.com/RemigiuszZalewski/YoutubeVideos.git>
+Main Code Repo
+<https://github.com/marifse/YoutubeVideos.git>
 
-<https://github.com/marifse/RBS-Frontend.git>
+Backend Code
+<https://github.com/marifse/YoutubeVideos/tree/main/Movies%20Docker%20MSSQL/Movies.Presentation>
 
-<https://github.com/marifse/RBS-Backend.git>
+FrontEnd Code
+<https://github.com/marifse/YoutubeVideos/tree/main/Movies%20Docker%20MSSQL/Movies.Presentation/Client/movies>
 
 **About AWS Architecture:**
 
